@@ -1,0 +1,13 @@
+# Virtual environment
+.venv/
+__pycache__/
+*.pyc
+# Data & artifacts (never commit raw/processed data)
+data/raw/
+data/processed/
+mlruns/
+mlartifacts/
+# Notebooks & OS/editor noise
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
