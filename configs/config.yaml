@@ -1,0 +1,25 @@
+random_seed: 42
+test_size: 0.30
+
+raw_data_path: "data/raw/hillstrom.csv"
+dev_path: "data/processed/hillstrom_dev.csv"
+eval_path: "data/processed/hillstrom_eval.csv"
+split_manifest_path: "data/processed/split_manifest.json"
+
+mlflow_experiment: "stage0_design_lock"
+mlflow_run_name: "hillstrom_split_v1"
+
+expected_shape: [64000, 12]
+expected_columns:
+  - recency
+  - history_segment
+  - history
+  - mens
+  - womens
+  - zip_code
+  - newbie
+  - channel
+  - segment
+  - visit
+  - conversion
+  - spend
