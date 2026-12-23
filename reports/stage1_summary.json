@@ -1,0 +1,57 @@
+{
+  "max_abs_smd_overall": 0.021,
+  "omnibus_balance_test": {
+    "n_features": 15,
+    "cv_auc_ovr_macro": 0.4952,
+    "cv_logloss": 1.09941,
+    "baseline_logloss": 1.09861,
+    "logloss_delta": -0.0008
+  },
+  "outcomes_and_tails": {
+    "overall": {
+      "n": 44800,
+      "visit_rate": 0.145737,
+      "conversion_rate": 0.009018,
+      "mean_spend": 1.0395,
+      "zero_spend_fraction": 0.990982
+    },
+    "by_arm": {
+      "No E-Mail": {
+        "n": 14914,
+        "visit_rate": 0.104868,
+        "conversion_rate": 0.005699,
+        "mean_spend": 0.6098,
+        "total_spend": 9094.61
+      },
+      "Mens E-Mail": {
+        "n": 14915,
+        "visit_rate": 0.18183,
+        "conversion_rate": 0.012538,
+        "mean_spend": 1.4779,
+        "total_spend": 22042.89
+      },
+      "Womens E-Mail": {
+        "n": 14971,
+        "visit_rate": 0.150491,
+        "conversion_rate": 0.008817,
+        "mean_spend": 1.0308,
+        "total_spend": 15431.84
+      }
+    },
+    "spend_overall_quantiles": {
+      "p99": 0.0,
+      "p99_5": 61.0301,
+      "p99_9": 244.4897,
+      "max": 499.0
+    },
+    "spend_positive_only": {
+      "n_spenders": 404,
+      "min": 29.99,
+      "median": 72.5,
+      "mean": 115.27,
+      "p95": 363.08,
+      "p99": 499.0,
+      "max": 499.0
+    }
+  }
+}
