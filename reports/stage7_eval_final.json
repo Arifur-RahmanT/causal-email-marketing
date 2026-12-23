@@ -1,0 +1,128 @@
+{
+  "eval_rows": 19200,
+  "ate_results": [
+    {
+      "comparison": "Mens E-Mail vs No E-Mail",
+      "outcome": "visit",
+      "ate": 0.07572,
+      "se": 0.00623,
+      "ci_low": 0.063509,
+      "ci_high": 0.08793,
+      "p_value": 5.433826583022765e-34
+    },
+    {
+      "comparison": "Mens E-Mail vs No E-Mail",
+      "outcome": "conversion",
+      "ate": 0.006727,
+      "se": 0.001684,
+      "ci_low": 0.003427,
+      "ci_high": 0.010027,
+      "p_value": 6.454777931885747e-05
+    },
+    {
+      "comparison": "Mens E-Mail vs No E-Mail",
+      "outcome": "spend",
+      "ate": 0.540532,
+      "se": 0.254179,
+      "ci_low": 0.042351,
+      "ci_high": 1.038713,
+      "p_value": 0.03345491638926951
+    },
+    {
+      "comparison": "Womens E-Mail vs No E-Mail",
+      "outcome": "visit",
+      "ate": 0.044323,
+      "se": 0.005957,
+      "ci_low": 0.032648,
+      "ci_high": 0.055999,
+      "p_value": 1.0009436463775147e-13
+    }
+  ],
+  "affinity_replication": [
+    {
+      "hypothesis_id": "H1a",
+      "cate_g0": -0.011056,
+      "cate_g1": 0.066871,
+      "diff_in_cate": 0.077927,
+      "se_interaction": 0.013285,
+      "ci_low": 0.051889,
+      "ci_high": 0.103965,
+      "p_value": 4.470375078174253e-09
+    },
+    {
+      "hypothesis_id": "H1b",
+      "cate_g0": -0.05987,
+      "cate_g1": -0.008762,
+      "diff_in_cate": 0.051107,
+      "se_interaction": 0.013121,
+      "ci_low": 0.025391,
+      "ci_high": 0.076824,
+      "p_value": 9.815675794211059e-05
+    }
+  ],
+  "policy_results": [
+    {
+      "budget": 0.3,
+      "policy": "cate_s",
+      "value_per_customer": 0.027222,
+      "se": 0.004162,
+      "total_visits": 348.0
+    },
+    {
+      "budget": 0.3,
+      "policy": "history",
+      "value_per_customer": 0.027222,
+      "se": 0.00422,
+      "total_visits": 348.0
+    },
+    {
+      "budget": 0.3,
+      "policy": "random",
+      "value_per_customer": 0.022716,
+      "se": 0.002025,
+      "total_visits": 290.4
+    },
+    {
+      "budget": 0.5,
+      "policy": "cate_s",
+      "value_per_customer": 0.037547,
+      "se": 0.005121,
+      "total_visits": 480.0
+    },
+    {
+      "budget": 0.5,
+      "policy": "history",
+      "value_per_customer": 0.041771,
+      "se": 0.005235,
+      "total_visits": 534.0
+    },
+    {
+      "budget": 0.5,
+      "policy": "random",
+      "value_per_customer": 0.03786,
+      "se": 0.003375,
+      "total_visits": 484.0
+    },
+    {
+      "budget": 1.0,
+      "policy": "cate_s",
+      "value_per_customer": 0.07572,
+      "se": 0.00675,
+      "total_visits": 968.0
+    },
+    {
+      "budget": 1.0,
+      "policy": "history",
+      "value_per_customer": 0.07572,
+      "se": 0.00675,
+      "total_visits": 968.0
+    },
+    {
+      "budget": 1.0,
+      "policy": "random",
+      "value_per_customer": 0.07572,
+      "se": 0.00675,
+      "total_visits": 968.0
+    }
+  ]
+}
