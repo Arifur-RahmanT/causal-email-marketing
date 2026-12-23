@@ -2,8 +2,7 @@
 
 An end-to-end, statistically rigorous causal inference pipeline and interactive **Streamlit dashboard** evaluating the **MineThatData Hillstrom Email Marketing RCT** (64,000 customers, 3 arms: `No E-Mail`, `Mens E-Mail`, `Womens E-Mail`).
 
-**Live Dashboard:** *(Add your Streamlit Community Cloud URL here after deployment)*
-
+**Live Dashboard:** [causal-email-marketing-hillstrom.streamlit.app](https://causal-email-marketing-hillstrom.streamlit.app/)
 ---
 
 ## 1. Executive Summary & Business Problem
