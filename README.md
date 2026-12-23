@@ -98,7 +98,7 @@ Trained on `Mens E-Mail` vs. `No E-Mail` (`visit`) using **5-fold cross-fitting*
 1. **Low Conversion & Heavy-Tailed Spend:** With only `~0.9%` conversion and extreme revenue outliers, statistical power for HTE and uplift modeling on `conversion` and `spend` is limited—forcing us to use `visit` as the primary proxy outcome.
 2. **Binary Uplift Focus:** The meta-learners in Stages 4–6 modeled `Mens E-Mail` vs. `No E-Mail` only, rather than directly optimizing the **3-arm assignment problem** (`No E-Mail` vs. `Mens` vs. `Womens`).
 3. **No Contact Cost / Unsubscribe Penalty:** Policy value optimizes incremental visits without subtracting email send costs, fatigue, or unsubscribe risk.
-4. **Interpolated Mid-Range Slider:** The interactive dashboard uses exact locked `eval` checkpoints at `30%`, `50%`, and `100%` (plus `0%`), with smooth linear interpolation between them.
+4. **Continuous Budget Slider (Interpolated Checkpoints):** The dashboard slider moves continuously from `5%` to `100%` in `1%` steps, smoothly interpolating (`np.interp`) between the exact locked `eval` IPW checkpoints at `0%`, `30%`, `50%`, and `100%` (clearly flagged in the UI).
 
 ---
 
