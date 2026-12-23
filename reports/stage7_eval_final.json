@@ -36,6 +36,24 @@
       "ci_low": 0.032648,
       "ci_high": 0.055999,
       "p_value": 1.0009436463775147e-13
+    },
+    {
+      "comparison": "Womens E-Mail vs No E-Mail",
+      "outcome": "conversion",
+      "ate": 0.003096,
+      "se": 0.001508,
+      "ci_low": 0.00014,
+      "ci_high": 0.006051,
+      "p_value": 0.04006810079734924
+    },
+    {
+      "comparison": "Womens E-Mail vs No E-Mail",
+      "outcome": "spend",
+      "ate": 0.432431,
+      "se": 0.264139,
+      "ci_low": -0.085273,
+      "ci_high": 0.950134,
+      "p_value": 0.10160305933467985
     }
   ],
   "affinity_replication": [

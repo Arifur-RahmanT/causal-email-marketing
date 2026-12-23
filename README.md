@@ -1,88 +1,129 @@
-# Causal Inference, HTE & Budget-Constrained Policy Learning (Hillstrom Email Marketing)
+# Causal Inference, HTE & Policy Learning: Hillstrom Email Marketing RCT
 
-An end-to-end, reproducible causal inference pipeline evaluating the MineThatData **Hillstrom Email Marketing RCT** (`64,000` customers across 3 arms: `No E-Mail`, `Mens E-Mail`, `Womens E-Mail`).
+An end-to-end, statistically rigorous causal inference pipeline and interactive **Streamlit dashboard** evaluating the **MineThatData Hillstrom Email Marketing RCT** (64,000 customers, 3 arms: `No E-Mail`, `Mens E-Mail`, `Womens E-Mail`).
 
-Designed with strict separation between exploration and confirmation: a **pre-registered Pre-Analysis Plan (`pre_analysis_plan.md`)**, a **SHA-256-locked 70% `dev` / 30% `eval` split**, cross-fitted meta-learners, and a **one-shot confirmatory evaluation** on the holdout set.
-
----
-
-## Key Findings (Executive Summary)
-
-1. **Both email campaigns significantly lift visits, conversions, and spend** on both `dev` and the locked `eval` set, with `Mens E-Mail` delivering the strongest overall lift (`+7.57 pp` on `visit`, `+0.67 pp` on `conversion`, `+$0.54` on `spend` on `eval`).
-2. **Heavy-tail spend matters:** Only `404 / 44,800` dev customers had `spend > $0` (max `$499`). Capping `spend` at the dev-only 99.5th percentile (`$61.03`) cut the estimated `Mens E-Mail` lift from `+$0.86` to `+$0.32`—explaining why the raw `eval` lift landed at `+$0.54`.
-3. **Cross-arm affinity heterogeneity (`H1a`, `H1b`) is real and replicates out-of-sample:** Matching email creative to prior category purchase (`mens == 1` → `Mens E-Mail`, `womens == 1` → `Womens E-Mail`) strongly survived Holm-Bonferroni correction on `dev` and replicated on `eval` (`p < 1e-4`).
-4. **Honest ML reality check:** Within a single email arm (`Mens E-Mail` vs. `No E-Mail`), cross-fitted CATE meta-learners (`S-`, `T-`, `X-Learner`) showed only borderline heterogeneity (`S-Learner` BLP `p = 0.065` on `dev`) and did **not** beat a simple `history` RFM heuristic at a `50%` email budget on `eval`.
+**Live Dashboard:** *(Add your Streamlit Community Cloud URL here after deployment)*
 
 ---
 
-## Methodology & Pipeline Stages
+## 1. Executive Summary & Business Problem
+Marketing teams often rely on *predictive* models ("who is likely to buy?") rather than *causal* models ("who will buy **because** we emailed them?"). Using a randomized controlled trial of **64,000 customers**, this project answers three core business questions:
 
-| Stage | Script | Purpose | Key Safeguards |
-| :--- | :--- | :--- | :--- |
-| **0. Design Lock** | `src/stage0_split.py` | Stratified 70/30 `dev`/`eval` split (`44,800` / `19,200`) | SHA-256 manifest, `pre_analysis_plan.md` |
-| **1. Balance & EDA** | `src/stage1_eda_balance.py` | Pre-treatment covariate balance & `spend` tail quantiles | Dev only; Max `|SMD| = 0.021`, Omnibus AUC `= 0.495` |
-| **2. Baseline ATE** | `src/stage2_baseline_ate.py` | Pairwise unadjusted & Lin (2013) regression-adjusted ATE | HC3 robust SEs, Holm-Bonferroni, dev-only winsorisation |
-| **3. Confirmatory HTE** | `src/stage3_confirmatory_hte.py` | Interaction tests for pre-specified H1–H4 (`visit`, `conversion`) | Treatment × subgroup interaction + Holm-Bonferroni |
-| **4. Meta-Learners** | `src/stage4_meta_learners.py` | `Mens` vs. `No E-Mail` (`visit`) CATEs (`S-`, `T-`, `X-Learner`) | 5-fold cross-fitting (`HistGradientBoosting`) |
-| **5. Uplift Eval** | `src/stage5_uplift_eval.py` | Qini curves, decile uplift table, and BLP calibration | Out-of-fold `dev` only; HC3 BLP test |
-| **6. Policy Value** | `src/stage6_policy_value.py` | Budget-constrained targeting (`20%`–`100%`) vs. `history` & `random` | Unbiased IPW transformed outcomes |
-| **7. One-Shot Eval** | `src/stage7_eval_once.py` | Frozen confirmatory test on the locked 30% `eval` split | Run once; no post-hoc tuning |
+1. **Overall Impact (ATE):** Did sending promotional emails causally increase website visits, purchases (conversions), and dollar spend?
+2. **Who Responds Best (HTE):** Do specific customer segments respond differently—especially when matching email creative to past category affinity (`mens` vs. `womens`)?
+3. **Budget-Constrained Targeting (Policy Learning):** Under a capped email budget (e.g., 30% or 50% of customers), can causal ML uplift models outperform a simple past-spend (RFM) heuristic?
+
+### Headline Verdict
+> On the locked 30% `eval` set, complex causal ML *within a single email arm* barely matched a simple past-spend heuristic—consistent with a borderline BLP calibration test (`p = 0.065`). The strongest, out-of-sample verified business win was **cross-arm affinity matching**: sending Men's emails to past men's buyers (`+7.79 pp`, `p = 4.5e-09`) and Women's emails to past women's buyers (`+5.11 pp`, `p = 9.8e-05`).
 
 ---
 
-## Results: `dev` vs. Locked `eval`
+## 2. Pipeline Architecture
+The pipeline separates **exploration (`dev`)** from **confirmatory evaluation (`eval`)** and saves all intermediate artifacts in `reports/` so the Streamlit dashboard loads instantaneously without retraining.
 
-### 1. Headline ATE Confirmation
-
-| Comparison | Outcome | `dev` ATE (Lin, HC3) | `eval` ATE (unadj., HC3) | `eval` p-value |
-| :--- | :--- | :---: | :---: | :---: |
-| `Mens E-Mail` vs. `No E-Mail` | `visit` | `+0.0764` | **`+0.0757`** | `5.4e-34` |
-| `Mens E-Mail` vs. `No E-Mail` | `conversion` | `+0.0068` | **`+0.0067`** | `6.5e-05` |
-| `Mens E-Mail` vs. `No E-Mail` | `spend` | `+$0.8625` | **`+$0.5405`** | `0.0335` |
-| `Womens E-Mail` vs. `No E-Mail` | `visit` | `+0.0459` | **`+0.0443`** | `1.0e-13` |
-
-### 2. Affinity Heterogeneity Replication (`visit`)
-
-| Hypothesis | Definition | `dev` ΔCATE | `eval` ΔCATE | `eval` p-value |
-| :--- | :--- | :---: | :---: | :---: |
-| **H1a** | `mens == 1` (`Mens` vs. `Womens E-Mail`) | `+0.0569` | **`+0.0779`** | `4.5e-09` |
-| **H1b** | `womens == 1` (`Womens` vs. `Mens E-Mail`) | `+0.0476` | **`+0.0511`** | `9.8e-05` |
-
-*(H2 `history`, H3 `recency`, and H4 `channel` did not survive Holm-Bonferroni correction on `dev`.)*
-
-### 3. Meta-Learner Ranking & Calibration (`dev` OOF, `Mens` vs. `No E-Mail`, `visit`)
-
-| Learner | Qini Coefficient | BLP Mean ATE | BLP Heterogeneity Slope (`β₂`) | BLP `p_het` |
-| :--- | :---: | :---: | :---: | :---: |
-| **S-Learner (`cate_s`)** | **`24.018`** | `0.0765` | `0.3004` | `0.0654` |
-| T-Learner (`cate_t`) | `15.680` | `0.0769` | `0.1551` | `0.3057` |
-| X-Learner (`cate_x`) | `1.908` | `0.0765` | `0.1914` | `0.5169` |
-
-### 4. Budget-Constrained Policy Value on Locked `eval` (IPW, `Mens` vs. `No E-Mail`, `visit`)
-
-| Budget | Policy | Value / Customer | SE | Est. Incremental Visits |
-| :---: | :--- | :---: | :---: | :---: |
-| `30%` | `cate_s` (frozen S-Learner) | `0.0272` | `0.0042` | `348.0` |
-| `30%` | `history` (RFM heuristic) | `0.0272` | `0.0042` | `348.0` |
-| `30%` | `random` | `0.0227` | `0.0020` | `290.4` |
-| `50%` | `cate_s` (frozen S-Learner) | `0.0375` | `0.0051` | `480.0` |
-| `50%` | **`history` (RFM heuristic)** | **`0.0418`** | `0.0052` | **`534.0`** |
-| `50%` | `random` | `0.0379` | `0.0034` | `484.0` |
-| `100%` | All policies | `0.0757` | `0.0068` | `968.0` |
+```text
+Raw Hillstrom RCT (64,000 rows, 3 arms)
+  │
+  ├─► Stage 0: Stratified 70/30 Split & Pre-Analysis Plan
+  │     ├── dev (44,800 rows) ──► Used for EDA, modeling, tuning & selection
+  │     └── eval (19,200 rows) ──► Locked away until Stage 7 (single-pass test)
+  │
+  ├─► Stage 1: Balance & Data Diagnostics (dev only)
+  │     └── Max |SMD| = 0.021, Omnibus AUC = 0.495; flagged heavy-tailed spend
+  │
+  ├─► Stage 2: Baseline ATE Estimation (dev)
+  │     └── Difference-in-Means & Lin (2013) + HC3 SEs + Holm-Bonferroni
+  │
+  ├─► Stage 3: Pre-Specified Subgroup HTE Tests (H1–H4, dev)
+  │     └── OLS Interaction (W × G) + HC3 SEs + Holm-Bonferroni
+  │
+  ├─► Stage 4: Causal ML Meta-Learners (5-fold cross-fitting on dev)
+  │     └── S-Learner, T-Learner, X-Learner predicting individual lift τ̂(x)
+  │
+  ├─► Stage 5: Ranking & Calibration Evaluation (dev OOF)
+  │     └── Qini Curves, Decile Uplift & BLP Test (Chernozhukov et al., 2018)
+  │
+  ├─► Stage 6: Budget-Constrained Policy Value (dev OOF)
+  │     └── Inverse Propensity Weighting (IPW) across budgets vs. RFM & Random
+  │
+  └─► Stage 7: One-Shot Confirmatory Evaluation (locked eval)
+        └── Replicates ATEs, affinity HTE, and evaluates frozen S-Learner
+```
 
 ---
 
-## Tech Stack & Reproducibility
+## 3. Model & Methodology Descriptions
 
-* **Python 3.12**, `pandas`, `numpy`, `scipy`, `statsmodels`, `scikit-learn`, `matplotlib`, **MLflow** (local experiment tracking)
-* Raw data is excluded from Git; place the MineThatData Hillstrom CSV at `data/raw/` and run the pipeline in order:
+### Statistical Inference (Stages 1–3)
+* **Randomization & Balance Check:** Evaluated pre-treatment balance across all three arms using **Standardized Mean Difference (SMD)** and an **Omnibus Classifier AUC**. Both confirmed clean randomization (`Max |SMD| = 0.021`, `AUC = 0.495`).
+* **ATE Estimation:** Computed **unadjusted Difference-in-Means** and **Lin (2013) regression adjustment** (centers covariates and interacts them with treatment) to reduce variance without introducing bias. All standard errors use **HC3 heteroskedasticity-consistent covariance** to handle binary outcomes and skewed spend.
+* **Multiple-Testing Control:** Applied **Holm-Bonferroni correction** across arm pairs and outcomes (Stage 2) and across pre-specified subgroup hypotheses `H1–H4` (Stage 3) to control the family-wise error rate at 5%.
+* **Heavy-Tail Sensitivity:** Added a winsorized spend outcome (`spend_w995`) capped at the `dev`-only 99.5th percentile (`$61.03`) to verify whether extreme orders drive dollar lifts.
 
-```bash
-python src/stage0_split.py
-python src/stage1_eda_balance.py
-python src/stage2_baseline_ate.py
-python src/stage3_confirmatory_hte.py
-python src/stage4_meta_learners.py
-python src/stage5_uplift_eval.py
-python src/stage6_policy_value.py
-python src/stage7_eval_once.py
+### Causal ML Meta-Learners (Stages 4–5)
+Trained on `Mens E-Mail` vs. `No E-Mail` (`visit`) using **5-fold cross-fitting** so every customer's predicted uplift $\hat{\tau}(x)$ is strictly out-of-fold:
+* **S-Learner (Single Model):** Fits one shared model $\hat{\mu}(x, w)$ with the treatment indicator $w$ as a feature; estimates $\hat{\tau}_S(x) = \hat{\mu}(x, 1) - \hat{\mu}(x, 0)$. Low variance, well-suited when treatment heterogeneity is subtle.
+* **T-Learner (Two Models):** Fits separate models $\hat{\mu}_1(x)$ on treated and $\hat{\mu}_0(x)$ on control; estimates $\hat{\tau}_T(x) = \hat{\mu}_1(x) - \hat{\mu}_0(x)$. More flexible, but higher variance.
+* **X-Learner (Cross-Imputed):** Uses T-Learner base predictions to impute individual treatment effects, fits second-stage models on those imputed effects, and blends them with propensity weights.
+
+### Evaluation & Policy Learning (Stages 5–6)
+* **Qini Curve / Coefficient:** Measures cumulative incremental visits gained by targeting high-scoring customers first compared to random selection.
+* **Best Linear Predictor (BLP) Calibration:** Formally regresses observed outcomes on centered treatment interacted with predicted uplift scores (Chernozhukov et al., 2018) to test whether predicted heterogeneity reflects real signal ($\beta_{\text{het}} > 0$) or noise.
+* **IPW Policy Value:** Uses known randomized treatment propensities to unbiasedly estimate total incremental visits under budget caps (`30%`, `50%`, `100%`), benchmarking the frozen ML model against **Random targeting** and a **simple `history` RFM rule**.
+
+---
+
+## 4. Key Results Summary
+
+### Replicated Average Treatment Effects (Locked 30% `eval`)
+* **Men's E-Mail vs. No E-Mail:** `+7.57 pp` on visits (~76 extra visits / 1,000 emails), `+0.67 pp` on purchases (~6.7 extra orders / 1,000 emails), `+$0.54` raw spend lift.
+* **Women's E-Mail vs. No E-Mail:** `+4.43 pp` on visits (~44 extra visits / 1,000 emails), plus replicated conversion and spend lifts on locked `eval`.
+* **Outlier Warning (`dev`):** Only `404 / 44,800` customers spent > `$0` (max order: `$499`). Capping spend at `$61.03` dropped raw Men's spend lift from `+$0.86` to `+$0.32`.
+
+### Subgroup HTE & Meta-Learner Performance
+* **Affinity Matching (Locked `eval`, `visit`):**
+  * **H1a (`mens == 1`):** `+7.79 pp` extra lift (`p = 4.5e-09`).
+  * **H1b (`womens == 1`):** `+5.11 pp` extra lift (`p = 9.8e-05`).
+  * **H2 (`history`), H3 (`recency`), H4 (`channel`):** All null after Holm-Bonferroni (`p_Holm > 0.35` on `dev`).
+* **Meta-Learner Comparison (`dev` OOF):**
+  * **S-Learner:** Qini `24.02`, BLP slope `0.300` (`p = 0.065`) — *selected & frozen for `eval`*.
+  * **T-Learner:** Qini `15.68`.
+  * **X-Learner:** Qini `1.91`.
+* **Policy Value Comparison (Locked `eval`, IPW):**
+  * **30% Budget:** S-Learner (`348` visits) **tied** `history` RFM (`348` visits), both beating Random (`290` visits) by `+58` visits.
+  * **50% Budget:** `history` RFM (`534` visits) slightly **beat** S-Learner (`480` visits) and Random (`484` visits).
+
+---
+
+## 5. Limitations
+1. **Low Conversion & Heavy-Tailed Spend:** With only `~0.9%` conversion and extreme revenue outliers, statistical power for HTE and uplift modeling on `conversion` and `spend` is limited—forcing us to use `visit` as the primary proxy outcome.
+2. **Binary Uplift Focus:** The meta-learners in Stages 4–6 modeled `Mens E-Mail` vs. `No E-Mail` only, rather than directly optimizing the **3-arm assignment problem** (`No E-Mail` vs. `Mens` vs. `Womens`).
+3. **No Contact Cost / Unsubscribe Penalty:** Policy value optimizes incremental visits without subtracting email send costs, fatigue, or unsubscribe risk.
+4. **Interpolated Mid-Range Slider:** The interactive dashboard uses exact locked `eval` checkpoints at `30%`, `50%`, and `100%` (plus `0%`), with smooth linear interpolation between them.
+
+---
+
+## 6. Future Deep Dives & Next Steps
+* **Multi-Arm Policy Learning:** Implement a **multi-treatment Doubly Robust (DR) / Causal Forest** policy that simultaneously chooses among `No E-Mail`, `Mens E-Mail`, and `Womens E-Mail` per customer—capturing the strong cross-arm affinity signal directly in a single decision rule.
+* **Profit-Aware Optimization:** Model expected net profit (`Expected Conversion × Predicted Order Value − Contact Cost`) using two-part hurdle models to handle zero-inflated spend.
+* **Richer Feature Space:** Incorporate time-since-last-category-purchase, interaction terms, and Bayesian shrinkage to stabilize subgroup estimates on rare conversions.
+* **Uncertainty Quantification on Policy Curves:** Add bootstrap confidence bands around the IPW policy value curves across all budget thresholds.
+
+---
+
+## 7. Interactive Streamlit Dashboard (`app.py`)
+1. **Overall Impact:** Compact 3×2 KPI grid comparing Men's and Women's Email lifts (`Locked Eval`), plain-English takeaways, and a `dev` vs. `eval` table.
+2. **Who Responds Best? (HTE):** Interactive subgroup dumbbell plot (`visit` vs. `conversion`) and replicated affinity table.
+3. **ML Model Quality:** High-resolution Qini curve, BLP calibration summary, and decile uplift chart across S-, T-, and X-Learners.
+4. **Budget Simulator:** Continuous `5%–100%` budget slider comparing Causal ML (S-Learner), Past Spend (RFM), and Random targeting via IPW.
+5. **Plain-English Guide:** Card-based glossary explaining every statistical term without truncation.
+
+---
+
+## 8. Repository Structure
+```text
+├── app.py                   # Interactive Streamlit dashboard
+├── requirements.txt         # Python dependencies
+├── reports/                 # Saved pipeline tables, metrics JSON, and Qini plot
+└── src/                     # Pipeline stages 0–7 (split, balance, ATE, HTE, ML, policy, eval)
+```

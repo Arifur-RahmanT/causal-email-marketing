@@ -170,11 +170,14 @@ def main() -> None:
     dev_df, eval_df = load_dev_and_eval()
 
     # 1. Confirm headline ATEs on locked eval
+    # 1. Confirm headline ATEs on locked eval
     ate_results = [
         eval_ate_hc3(eval_df, "Mens E-Mail", "No E-Mail", "visit"),
         eval_ate_hc3(eval_df, "Mens E-Mail", "No E-Mail", "conversion"),
         eval_ate_hc3(eval_df, "Mens E-Mail", "No E-Mail", "spend"),
         eval_ate_hc3(eval_df, "Womens E-Mail", "No E-Mail", "visit"),
+        eval_ate_hc3(eval_df, "Womens E-Mail", "No E-Mail", "conversion"),
+        eval_ate_hc3(eval_df, "Womens E-Mail", "No E-Mail", "spend"),
     ]
 
     # 2. Confirm Stage 3 affinity heterogeneity (H1a, H1b) on locked eval
