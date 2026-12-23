@@ -1,0 +1,26 @@
+{
+  "dev_only_spend_w995_cap": 61.0301,
+  "gross_margin_assumption": 1.0,
+  "profit_framing_breakeven_cost": {
+    "Mens E-Mail (spend)": {
+      "breakeven_cost_m1": 0.8625,
+      "ci_low": 0.5161,
+      "ci_high": 1.2089
+    },
+    "Womens E-Mail (spend)": {
+      "breakeven_cost_m1": 0.4246,
+      "ci_low": 0.1348,
+      "ci_high": 0.7143
+    },
+    "Mens E-Mail (spend_w995)": {
+      "breakeven_cost_m1": 0.324,
+      "ci_low": 0.2134,
+      "ci_high": 0.4346
+    },
+    "Womens E-Mail (spend_w995)": {
+      "breakeven_cost_m1": 0.1609,
+      "ci_low": 0.0598,
+      "ci_high": 0.262
+    }
+  }
+}
