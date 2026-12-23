@@ -1,0 +1,12 @@
+{
+  "dev_only_history_median": 158.49,
+  "recency_cutoff_months": 6,
+  "alpha": 0.05,
+  "multiplicity_method": "holm",
+  "n_tests_per_outcome_family": 5,
+  "rejected_visit_hypotheses": [
+    "H1a",
+    "H1b"
+  ],
+  "rejected_conversion_hypotheses": []
+}

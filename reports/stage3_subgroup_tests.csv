@@ -1,0 +1,11 @@
+hypothesis_id,description,comparison,outcome,n_g0,n_g1,cate_g0,cate_g1,diff_in_cate,se_interaction,ci_low,ci_high,p_value,p_adj_holm,reject_holm_05
+H1a,mens==1 amplifies Mens vs Womens E-Mail,Mens E-Mail vs Womens E-Mail,visit,13385,16501,-7e-05,0.056823,0.056893,0.008654,0.039931,0.073855,4.8962889356329554e-11,2.448144467816478e-10,True
+H1b,womens==1 amplifies Womens vs Mens E-Mail,Womens E-Mail vs Mens E-Mail,visit,13501,16385,-0.057315,-0.009742,0.047573,0.00852,0.030875,0.064271,2.3515884451814703e-08,9.406353780725881e-08,True
+H2,history>158.49 amplifies Mens vs No E-Mail,Mens E-Mail vs No E-Mail,visit,15024,14805,0.070544,0.083096,0.012551,0.008057,-0.00324,0.028342,0.11927271669927803,0.3578181500978341,False
+H3,recency<=6 amplifies Mens vs No E-Mail,Mens E-Mail vs No E-Mail,visit,12799,17030,0.075914,0.078218,0.002304,0.007972,-0.013321,0.017928,0.7725903115847168,0.7725903115847168,False
+H4,Multichannel amplifies Mens vs No E-Mail,Mens E-Mail vs No E-Mail,visit,26187,3642,0.075346,0.088425,0.013079,0.012937,-0.012276,0.038434,0.3120206959374062,0.6240413918748124,False
+H1a,mens==1 amplifies Mens vs Womens E-Mail,Mens E-Mail vs Womens E-Mail,conversion,13385,16501,0.000819,0.006074,0.005256,0.002391,0.000569,0.009942,0.027956812103191838,0.13978406051595918,False
+H1b,womens==1 amplifies Womens vs Mens E-Mail,Womens E-Mail vs Mens E-Mail,conversion,13501,16385,-0.005851,-0.001952,0.003899,0.00235,-0.000707,0.008506,0.09711288226904133,0.29133864680712396,False
+H2,history>158.49 amplifies Mens vs No E-Mail,Mens E-Mail vs No E-Mail,conversion,15024,14805,0.004843,0.008822,0.00398,0.002203,-0.000338,0.008298,0.07085867731326806,0.28343470925307224,False
+H3,recency<=6 amplifies Mens vs No E-Mail,Mens E-Mail vs No E-Mail,conversion,12799,17030,0.007091,0.006684,-0.000407,0.002162,-0.004645,0.00383,0.8506395909292935,1.0,False
+H4,Multichannel amplifies Mens vs No E-Mail,Mens E-Mail vs No E-Mail,conversion,26187,3642,0.006728,0.007605,0.000877,0.00387,-0.006708,0.008461,0.8207537768915796,1.0,False
