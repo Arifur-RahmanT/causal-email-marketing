@@ -1,5 +1,8 @@
 # Causal Inference, HTE & Policy Learning: Hillstrom Email Marketing RCT
 
+[![CI](https://github.com/Arifur-RahmanT/causal-email-marketing/actions/workflows/ci.yml/badge.svg)](https://github.com/Arifur-RahmanT/causal-email-marketing/actions/workflows/ci.yml)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://causal-email-marketing-hillstrom.streamlit.app/)
+
 An end-to-end, statistically rigorous causal inference pipeline and interactive **Streamlit dashboard** evaluating the **MineThatData Hillstrom Email Marketing RCT** (64,000 customers, 3 arms: `No E-Mail`, `Mens E-Mail`, `Womens E-Mail`).
 
 **Live Dashboard:** [causal-email-marketing-hillstrom.streamlit.app](https://causal-email-marketing-hillstrom.streamlit.app/)
